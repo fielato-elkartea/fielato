@@ -351,7 +351,7 @@ let historicoTemporada = null;
 let historicoExpandido = null;
 let screenActual = null;
 let adminTabActual = "asistencia";
-const MANCHAS_FIJAS = ["Zubieta"];
+const MANCHAS_FIJAS = ["ZUBIETA"];
 let manchas = {}; // {"Mancha A": [], ...} -- solo se usan las claves (nombres de mancha)
 let zonas = []; // ["Zona 1","Zona 2",...] -- lista de zonas, independiente de la mancha elegida
 let batidaLugar = {}; // {fecha: {mancha, zona}} -- legado, solo para el Historico manual (Excel)
@@ -784,7 +784,7 @@ async function procesarDatos(all) {
         const especie = String(r[2]||"").toLowerCase().trim();
         const idx = +r[3] || 1;
         if(!fecha || !miembroId || !especie) return;
-        capturas.push({fecha, miembroId, especie, idx, mancha:String(r[4]||""), zona:String(r[5]||""), puesto:String(r[6]||"")});
+        capturas.push({fecha, miembroId, especie, idx, mancha:(String(r[4]||"").trim().toLowerCase()==="zubieta"?"ZUBIETA":String(r[4]||"")), zona:String(r[5]||""), puesto:String(r[6]||"")});
       });
     }
 
@@ -1696,36 +1696,36 @@ function renderGruposAdmin(){
     `<div class="overflow-x"><table>
       <thead><tr>
         <th style="text-align:left">Data / Fecha</th>
-        <th>Espeziea / Especie</th>
+        <th>Esp.</th>
         <th>Taldea / Grupo</th>
-        <th>Aldatu / Modificar</th>
+        <th></th>
       </tr></thead>
       <tbody>
         ${[...repartos].reverse().map((r,i)=>{
           const idx=repartos.length-1-i;
           const bg=i%2===0?"#0d1a10":"#0a1208";
           if(idx===repartoEditando) return `<tr style="background:#14261a">
-          <td style="text-align:left;padding:6px 10px;color:#c8e8c8;white-space:nowrap">${fmtDia(r.fecha)}</td>
-          <td><select id="edit-rep-especie" style="background:#0a1208;border:1px solid #2d6a4f;color:#e8f5e2;border-radius:6px;padding:4px 6px;font-size:12px">
-            <option value="jabali"${r.especie==="jabali"?" selected":""}>&#128023; Jabali</option>
-            <option value="corzo"${r.especie==="corzo"?" selected":""}>&#129420; Corzo</option>
+          <td style="text-align:left;padding:6px 8px;color:#c8e8c8;white-space:nowrap">${fmtDia(r.fecha)}</td>
+          <td><select id="edit-rep-especie" style="background:#0a1208;border:1px solid #2d6a4f;color:#e8f5e2;border-radius:6px;padding:3px 4px;font-size:12px">
+            <option value="jabali"${r.especie==="jabali"?" selected":""}>&#128023;</option>
+            <option value="corzo"${r.especie==="corzo"?" selected":""}>&#129420;</option>
           </select></td>
-          <td><select id="edit-rep-grupo" style="background:#0a1208;border:1px solid #2d6a4f;color:#d4e870;border-radius:6px;padding:4px 6px;font-size:12px;font-weight:700">
-            ${GRUPOS.map(g=>`<option value="${g}"${g===r.grupo?" selected":""}>Grupo ${g}</option>`).join("")}
-            <option value="${DESCARTE_GRUPO}"${r.grupo===DESCARTE_GRUPO?" selected":""}>&#128465; Descartada</option>
+          <td><select id="edit-rep-grupo" style="background:#0a1208;border:1px solid #2d6a4f;color:#d4e870;border-radius:6px;padding:3px 4px;font-size:12px;font-weight:700">
+            ${GRUPOS.map(g=>`<option value="${g}"${g===r.grupo?" selected":""}>${g}</option>`).join("")}
+            <option value="${DESCARTE_GRUPO}"${r.grupo===DESCARTE_GRUPO?" selected":""}>&#128465;</option>
           </select></td>
           <td style="white-space:nowrap">
-            <button onclick="guardarEdicionReparto(${idx})" title="Gorde / Guardar" style="background:#1e4d33;border:1px solid #3d8a5f;color:#e8f5e2;border-radius:5px;padding:2px 8px;font-size:12px">&#10003;</button>
-            <button onclick="repartoEditando=null;renderGruposAdmin()" title="Ezeztatu / Cancelar" style="background:none;border:1px solid #1a3020;color:#4a7a5a;border-radius:5px;padding:2px 8px;font-size:12px">&#8617;</button>
+            <button onclick="guardarEdicionReparto(${idx})" title="Gorde / Guardar" style="background:#1e4d33;border:1px solid #3d8a5f;color:#e8f5e2;border-radius:5px;padding:4px 8px;font-size:12px">&#10003;</button>
+            <button onclick="repartoEditando=null;renderGruposAdmin()" title="Ezeztatu / Cancelar" style="background:none;border:1px solid #1a3020;color:#4a7a5a;border-radius:5px;padding:4px 8px;font-size:12px">&#8617;</button>
           </td>
         </tr>`;
           return `<tr style="background:${bg}">
-          <td style="text-align:left;padding:6px 10px;color:#c8e8c8;white-space:nowrap">${fmtDia(r.fecha)}</td>
-          <td style="${r.especie==="jabali"?"color:#e8a84a":"color:#a8d8e8"};font-weight:600;white-space:nowrap">${r.especie==="jabali"?"&#128023; Basurdea / Jabali":"&#129420; Orkatza / Corzo"}</td>
-          <td style="color:${r.grupo===DESCARTE_GRUPO?"#e87a7a":"#d4e870"};font-weight:700;white-space:nowrap">${r.grupo===DESCARTE_GRUPO?"&#128465; Baztertua / Descartada":"Grupo "+r.grupo}</td>
+          <td style="text-align:left;padding:6px 8px;color:#c8e8c8;white-space:nowrap">${fmtDia(r.fecha)}</td>
+          <td style="font-size:16px">${r.especie==="jabali"?"&#128023;":"&#129420;"}</td>
+          <td style="color:${r.grupo===DESCARTE_GRUPO?"#e87a7a":"#d4e870"};font-weight:700;white-space:nowrap">${r.grupo===DESCARTE_GRUPO?"&#128465;":r.grupo}</td>
           <td style="white-space:nowrap">
-            <button onclick="repartoEditando=${idx};renderGruposAdmin()" title="Aldatu / Modificar" style="background:#0d1a2a;border:1px solid #2d5a6a;color:#a8d8e8;border-radius:5px;padding:2px 8px;font-size:11px">&#9998;</button>
-            <button onclick="eliminarReparto(${idx})" title="Ezabatu / Eliminar" style="background:#1a0808;border:1px solid #4a1a1a;color:#e87a7a;border-radius:5px;padding:2px 8px;font-size:11px">&#10005;</button>
+            <button onclick="repartoEditando=${idx};renderGruposAdmin()" title="Aldatu / Modificar" style="background:#0d1a2a;border:1px solid #2d5a6a;color:#a8d8e8;border-radius:5px;padding:4px 8px;font-size:11px">&#9998;</button>
+            <button onclick="eliminarReparto(${idx})" title="Ezabatu / Eliminar" style="background:#1a0808;border:1px solid #4a1a1a;color:#e87a7a;border-radius:5px;padding:4px 8px;font-size:11px">&#10005;</button>
           </td>
         </tr>`;
         }).join("")}
