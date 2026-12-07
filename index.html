@@ -548,29 +548,26 @@ function calcularTurno(repartosList) {
   // simplemente se resta de su cuota pendiente en la vuelta actual,
   // y se sigue avanzando en orden sin saltar al siguiente prematuramente.
   function siguienteGrupoSecuencial(orden, cuotaIdx, actual) {
-    // Trabajamos sobre una copia mutable de "restante por completar esta vuelta"
-    let pendientePorGrupo = {};
-    orden.forEach(g => pendientePorGrupo[g] = CUOTA[g][cuotaIdx]);
+    // Cuantas vueltas completas lleva cada grupo (p.ej. cuota 2 y ya tiene 4
+    // => 2 vueltas completas, va por la 3ª). La vuelta "actual" del ciclo es
+    // la del grupo más atrasado: sin esto, en cuanto TODOS los grupos ya
+    // completaron su primera vuelta, comparar el total contra una sola cuota
+    // fija ya no encuentra a nadie por debajo y el reparto queda bloqueado
+    // en el primer grupo del orden (bug: proponía Grupo 1 con su cuota
+    // entera aunque ya hubiera recibido piezas de más).
+    let vuelta = Infinity;
+    orden.forEach(g => { vuelta = Math.min(vuelta, Math.floor(actual[g] / CUOTA[g][cuotaIdx])); });
 
-    // Vamos restando del primer grupo en orden hasta que su cuota llegue a 0,
-    // usando el total ya repartido como "fichas para descontar" en orden estricto.
-    let totalRestanteADescontar = orden.reduce((s,g)=>s + actual[g], 0); // total ya entregado a CUALQUIER grupo
-    // pero debemos descontar respetando el orden: el primer grupo se "llena" primero
-    // con las piezas que efectivamente tiene, y si tiene de más, ese exceso
-    // se considera ya parte de su cuota (no se re-cuenta), y avanzamos.
-
-    let idx = 0;
-    for(let vueltaSeguridad=0; vueltaSeguridad<orden.length*5; vueltaSeguridad++) {
-      const g = orden[idx % orden.length];
-      const cuota = CUOTA[g][cuotaIdx];
-      if(actual[g] < cuota) {
-        // Este grupo aún no completó su cuota en esta vuelta: es el turno actual
-        return {grupo: g, falta: cuota - actual[g]};
+    for (let i = 0; i < orden.length; i++) {
+      const g = orden[i];
+      const objetivo = (vuelta + 1) * CUOTA[g][cuotaIdx];
+      if (actual[g] < objetivo) {
+        // Este grupo aún no completó su cuota de la vuelta en curso: es el turno actual
+        return {grupo: g, falta: objetivo - actual[g]};
       }
-      // Este grupo ya completó (o superó) su cuota: avanzamos al siguiente
-      idx++;
     }
-    // Fallback de seguridad (no debería llegar aquí)
+    // Fallback de seguridad (no debería llegar aquí: siempre hay alguien
+    // por debajo del objetivo de la vuelta mínima)
     return {grupo: orden[0], falta: CUOTA[orden[0]][cuotaIdx]};
   }
 
