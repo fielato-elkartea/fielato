@@ -310,9 +310,13 @@ const CUOTA = {"1":[2,2],"2":[2,2],"3":[2,2],"4":[1,1],"5/6":[3,3],"7":[2,2],"Zu
 // Orden reparto corzo: 7->5/6->4->3->2->1->7
 const ORDEN_JAB = ["1","2","3","4","5/6","7"];
 const ORDEN_COR = ["7","5/6","4","3","2","1"];
-// Etiqueta bilingue para grupos especiales que no son cuadrillas de reparto
-function etiquetaGrupo(g) {
-  return g === "Casero" ? "Baserritarra / Casero" : g;
+// Etiqueta para grupos especiales que no son cuadrillas de reparto. Por
+// defecto se usa la version corta (para que quepa en tablas e historiales
+// sin forzar scroll horizontal); en los desplegables donde se elige el
+// destino (completa=true) se usa la version bilingue, que ahi si cabe bien.
+function etiquetaGrupo(g, completa) {
+  if (g !== "Casero") return g;
+  return completa ? "Baserritarra / Casero" : "Casero";
 }
 
 // Weekends preloaded
@@ -1742,7 +1746,7 @@ function renderGruposAdmin(){
             <option value="corzo"${r.especie==="corzo"?" selected":""}>&#129420;</option>
           </select></td>
           <td><select id="edit-rep-grupo" style="background:#0a1208;border:1px solid #2d6a4f;color:#d4e870;border-radius:6px;padding:3px 4px;font-size:12px;font-weight:700">
-            ${GRUPOS.map(g=>`<option value="${g}"${g===r.grupo?" selected":""}>${etiquetaGrupo(g)}</option>`).join("")}
+            ${GRUPOS.map(g=>`<option value="${g}"${g===r.grupo?" selected":""}>${etiquetaGrupo(g,true)}</option>`).join("")}
             <option value="${DESCARTE_GRUPO}"${r.grupo===DESCARTE_GRUPO?" selected":""}>&#128465;</option>
           </select></td>
           <td style="white-space:nowrap">
@@ -1886,7 +1890,7 @@ function renderPropuestaLista() {
       `:`
         <span style="color:#b8e0c2;font-size:12px">&#8594; Taldea / Grupo</span>
         <select onchange="editarPropuesta(${i},this.value)" style="background:#0a1208;border:1px solid ${p.especie==="jabali"?"#3a2a10":"#10203a"};color:#d4e870;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:700;outline:none">
-          ${GRUPOS.map(g=>`<option value="${g}" ${g===p.grupo?"selected":""}>${g==="5/6"?"Grupo 5/6":"Grupo "+etiquetaGrupo(g)}</option>`).join("")}
+          ${GRUPOS.map(g=>`<option value="${g}" ${g===p.grupo?"selected":""}>${g==="5/6"?"Grupo 5/6":"Grupo "+etiquetaGrupo(g,true)}</option>`).join("")}
         </select>
         <button onclick="marcarDescarte(${i})" title="Ez da aprobetxagarria / No aprovechable (enferma)" style="background:none;border:none;color:#e87a7a;font-size:16px;cursor:pointer">&#128465;</button>
       `}
@@ -2008,7 +2012,7 @@ function renderMiembros(){
   let html=`<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
     <input id="nuevo-nombre" class="input" placeholder="APELLIDO APELLIDO NOMBRE" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')addMiembro()">
     <select id="nuevo-tipo" class="input" style="width:auto">${["SOCIO","INVITADO","MENOR","Z/P"].map(t=>`<option>${t}</option>`).join("")}</select>
-    <select id="nuevo-grupo" class="input" style="width:auto"><option value="">-</option>${GRUPOS.map(g=>`<option value="${g}">${etiquetaGrupo(g)}</option>`).join("")}</select>
+    <select id="nuevo-grupo" class="input" style="width:auto"><option value="">-</option>${GRUPOS.map(g=>`<option value="${g}">${etiquetaGrupo(g,true)}</option>`).join("")}</select>
     <button class="btn" onclick="addMiembro()">+ Añadir</button>
   </div>
   <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
