@@ -310,13 +310,16 @@ const CUOTA = {"1":[2,2],"2":[2,2],"3":[2,2],"4":[1,1],"5/6":[3,3],"7":[2,2],"Zu
 // Orden reparto corzo: 7->5/6->4->3->2->1->7
 const ORDEN_JAB = ["1","2","3","4","5/6","7"];
 const ORDEN_COR = ["7","5/6","4","3","2","1"];
-// Etiqueta para grupos especiales que no son cuadrillas de reparto. Por
-// defecto se usa la version corta (para que quepa en tablas e historiales
-// sin forzar scroll horizontal); en los desplegables donde se elige el
-// destino (completa=true) se usa la version bilingue, que ahi si cabe bien.
+// Etiqueta para grupos especiales que no son cuadrillas de reparto. "Casero"
+// es bilingue (Baserritarra / Casero) en todas partes, pero en tablas e
+// historiales muy estrechos el texto completo no cabe sin forzar scroll
+// horizontal: ahi se usa el icono (caserio + tractor), que vale para los dos
+// idiomas sin ocupar espacio. En los desplegables donde se elige el destino
+// (completa=true) si hay sitio de sobra, asi que se ve icono + texto completo.
+const ICONO_CASERO = "&#127969;&#128668;"; // 🏡🚜
 function etiquetaGrupo(g, completa) {
   if (g !== "Casero") return g;
-  return completa ? "Baserritarra / Casero" : "Casero";
+  return completa ? ICONO_CASERO + " Baserritarra / Casero" : ICONO_CASERO;
 }
 
 // Weekends preloaded
@@ -1160,7 +1163,7 @@ function renderSocioGrupos(el) {
     <div class="overflow-x">
     <table>
       <thead><tr>
-        <th style="text-align:left;padding:6px 4px">Grupo</th>
+        <th style="text-align:left;padding:6px 4px">Taldea / Grupo</th>
         <th style="color:#e8a84a;white-space:nowrap;padding:4px;font-size:18px">&#128023;</th>
         <th style="color:#a8d8e8;white-space:nowrap;padding:4px;font-size:18px">&#129420;</th>
         <th style="white-space:nowrap;padding:6px 3px;font-size:8px;opacity:.75">Cuota &#128023;</th>
