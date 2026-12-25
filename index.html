@@ -297,18 +297,23 @@ const MESES = [
   {id:"jul",label:"Julio",eu:"Julio",abbr:"JUL"},
 ];
 
-// Grupos de caza en orden. "Zubieta" no es un grupo de rotacion propio: es una
-// etiqueta para piezas que se ceden a la otra cuadrilla en batidas conjuntas.
-// Por eso tiene cuota 0 y NO aparece en ORDEN_JAB/ORDEN_COR: nunca se le
-// sugiere automaticamente ni cuenta para la cuota de nuestros grupos, pero si
-// se puede elegir a mano al repartir y se ve en las tablas como referencia.
-const GRUPOS = ["1","2","3","4","5/6","7","Zubieta"];
+// Grupos de caza en orden. "Zubieta" y "Casero" no son grupos de rotacion
+// propios: son etiquetas para piezas que se ceden a la otra cuadrilla o al
+// baserritarra/casero del terreno. Por eso tienen cuota 0 y NO aparecen en
+// ORDEN_JAB/ORDEN_COR: nunca se les sugiere automaticamente ni cuentan para
+// la cuota de nuestros grupos, pero si se pueden elegir a mano al repartir y
+// se ven en las tablas como referencia (para saber a donde ha ido cada pieza).
+const GRUPOS = ["1","2","3","4","5/6","7","Zubieta","Casero"];
 // Cuota por grupo: jabali, corzo
-const CUOTA = {"1":[2,2],"2":[2,2],"3":[2,2],"4":[1,1],"5/6":[3,3],"7":[2,2],"Zubieta":[0,0]};
+const CUOTA = {"1":[2,2],"2":[2,2],"3":[2,2],"4":[1,1],"5/6":[3,3],"7":[2,2],"Zubieta":[0,0],"Casero":[0,0]};
 // Orden reparto jabali: 1->2->3->4->5/6->7->1
 // Orden reparto corzo: 7->5/6->4->3->2->1->7
 const ORDEN_JAB = ["1","2","3","4","5/6","7"];
 const ORDEN_COR = ["7","5/6","4","3","2","1"];
+// Etiqueta bilingue para grupos especiales que no son cuadrillas de reparto
+function etiquetaGrupo(g) {
+  return g === "Casero" ? "Baserritarra / Casero" : g;
+}
 
 // Weekends preloaded
 const WEEKENDS = {
@@ -1116,6 +1121,8 @@ function renderSocioGrupos(el) {
   // si una captura todavia no se ha repartido a un grupo).
   const totalJabReal = miembros.reduce((s,m)=>s+calcStats(m).jab,0);
   const totalCorReal = miembros.reduce((s,m)=>s+calcStats(m).cor,0);
+  const descarteJab = repartos.filter(r=>r.grupo===DESCARTE_GRUPO&&r.especie==="jabali").length;
+  const descarteCor = repartos.filter(r=>r.grupo===DESCARTE_GRUPO&&r.especie==="corzo").length;
 
   let html=`
   <!-- Total temporada -->
@@ -1159,7 +1166,7 @@ function renderSocioGrupos(el) {
         ${GRUPOS.map((g,i)=>`
           <tr style="background:${i%2===0?"#0d1a10":"#0a1208"}">
             <td style="text-align:left;padding:6px 6px;font-weight:700;color:${g===jabNext?"#e8c27e":g===corNext?"#a8d8e8":"#c8e8c8"};white-space:nowrap">
-              ${g}
+              ${etiquetaGrupo(g)}
               ${g===jabNext?'<span style="background:#3a2a10;color:#e8a84a;border-radius:4px;padding:1px 4px;font-size:9px;margin-left:3px">JAB</span>':""}
               ${g===corNext?'<span style="background:#0a1828;color:#a8d8e8;border-radius:4px;padding:1px 4px;font-size:9px;margin-left:3px">COR</span>':""}
             </td>
@@ -1168,6 +1175,13 @@ function renderSocioGrupos(el) {
             <td style="color:#acd6b4;font-size:10px;padding:5px 4px">${CUOTA[g][0]}</td>
             <td style="color:#acd6b4;font-size:10px;padding:5px 4px">${CUOTA[g][1]}</td>
           </tr>`).join("")}
+        <tr style="background:${GRUPOS.length%2===0?"#0d1a10":"#0a1208"}">
+          <td style="text-align:left;padding:6px 6px;font-weight:700;color:#e87a7a;white-space:nowrap">&#128465; Baztertuak / Descartadas</td>
+          <td style="color:#e8a84a;font-weight:800;font-size:17px;padding:5px 4px">${descarteJab}</td>
+          <td style="color:#a8d8e8;font-weight:800;font-size:17px;padding:5px 4px">${descarteCor}</td>
+          <td style="color:#acd6b4;font-size:10px;padding:5px 4px">-</td>
+          <td style="color:#acd6b4;font-size:10px;padding:5px 4px">-</td>
+        </tr>
       </tbody>
     </table>
     </div>
@@ -1190,7 +1204,7 @@ function renderSocioGrupos(el) {
           return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #0d1a10">
             <span style="font-size:18px">${esJabali?"&#128023;":"&#129420;"}</span>
             <span style="flex:1;color:#bcdcbc;font-size:12px">${fmtDiaAnio(r.fecha)}</span>
-            <span style="color:${r.grupo===DESCARTE_GRUPO?"#e87a7a":color};font-weight:700;font-size:13px;white-space:nowrap;flex-shrink:0">${r.grupo===DESCARTE_GRUPO?"&#128465; Baztertua / Descartada":"Grupo "+r.grupo}</span>
+            <span style="color:${r.grupo===DESCARTE_GRUPO?"#e87a7a":color};font-weight:700;font-size:13px;white-space:nowrap;flex-shrink:0">${r.grupo===DESCARTE_GRUPO?"&#128465; Baztertua / Descartada":"Grupo "+etiquetaGrupo(r.grupo)}</span>
           </div>`;
         }).join("")}
         ${!repartosHistTodos && ordenados.length>10?`<button onclick="repartosHistTodos=true;renderSocioTab()" style="width:100%;background:none;border:none;color:#4caf70;font-size:12px;font-weight:600;padding:10px 0 2px;text-align:center">Guztiak ikusi / Ver todos (${ordenados.length})</button>`:""}
@@ -1206,7 +1220,7 @@ function renderSocioGrupos(el) {
     <div class="card" style="margin-bottom:8px">
       <button onclick="grupoExpandido=grupoExpandido==='${g}'?null:'${g}';renderSocioTab()" style="background:none;border:none;color:inherit;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center">
         <div>
-          <span style="font-weight:700;color:#d4e8c2;font-size:15px">Grupo ${g}</span>
+          <span style="font-weight:700;color:#d4e8c2;font-size:15px">Grupo ${etiquetaGrupo(g)}</span>
           <span style="color:#b8e0c2;font-size:12px;margin-left:10px">${miembrosGrupo.length} miembros</span>
         </div>
         <span style="color:#4caf70;font-size:18px">${grupoExpandido===g?"&#8722;":"&#43;"}</span>
@@ -1573,6 +1587,8 @@ let repartoMes = "sep", repartoFecha = null;
 
 function renderGruposAdmin(){
   const {jabNext, jabFalta, corNext, corFalta, jab, cor, totalJab, totalCor} = turnoActual();
+  const descarteJab = repartos.filter(r=>r.grupo===DESCARTE_GRUPO&&r.especie==="jabali").length;
+  const descarteCor = repartos.filter(r=>r.grupo===DESCARTE_GRUPO&&r.especie==="corzo").length;
   const todasFechas = [];
   Object.entries(calendario).forEach(([mes,fechas])=>{
     Object.keys(fechas).sort().forEach(f=>todasFechas.push({mes,fecha:cleanDate(f)}));
@@ -1682,7 +1698,7 @@ function renderGruposAdmin(){
         const mg=miembros.filter(m=>m.grupo===g&&m.tipo!=="Z/P");
         return `<tr style="background:${i%2===0?"#0d1a10":"#0a1208"}">
           <td style="text-align:left;padding:8px 10px;font-weight:700;color:${g===jabNext?"#e8c27e":g===corNext?"#a8d8e8":"#c8e8c8"};white-space:nowrap">
-            ${g}
+            ${etiquetaGrupo(g)}
             ${g===jabNext?'<span style="background:#3a2a10;color:#e8a84a;border-radius:4px;padding:1px 4px;font-size:9px;margin-left:3px">JAB&#9654;</span>':""}
             ${g===corNext?'<span style="background:#0a1828;color:#a8d8e8;border-radius:4px;padding:1px 4px;font-size:9px;margin-left:3px">COR&#9654;</span>':""}
           </td>
@@ -1693,6 +1709,14 @@ function renderGruposAdmin(){
           <td style="color:#a0d4b0">${mg.length}</td>
         </tr>`;
       }).join("")}
+      <tr style="background:${GRUPOS.length%2===0?"#0d1a10":"#0a1208"}">
+        <td style="text-align:left;padding:8px 10px;font-weight:700;color:#e87a7a;white-space:nowrap">&#128465; Baztertuak / Descartadas</td>
+        <td style="color:#e8a84a;font-weight:700;font-size:16px">${descarteJab}</td>
+        <td style="color:#a8d8e8;font-weight:700;font-size:16px">${descarteCor}</td>
+        <td style="color:#92c4a2">-</td>
+        <td style="color:#92c4a2">-</td>
+        <td style="color:#a0d4b0">-</td>
+      </tr>
     </tbody>
   </table>
   </div>
@@ -1718,7 +1742,7 @@ function renderGruposAdmin(){
             <option value="corzo"${r.especie==="corzo"?" selected":""}>&#129420;</option>
           </select></td>
           <td><select id="edit-rep-grupo" style="background:#0a1208;border:1px solid #2d6a4f;color:#d4e870;border-radius:6px;padding:3px 4px;font-size:12px;font-weight:700">
-            ${GRUPOS.map(g=>`<option value="${g}"${g===r.grupo?" selected":""}>${g}</option>`).join("")}
+            ${GRUPOS.map(g=>`<option value="${g}"${g===r.grupo?" selected":""}>${etiquetaGrupo(g)}</option>`).join("")}
             <option value="${DESCARTE_GRUPO}"${r.grupo===DESCARTE_GRUPO?" selected":""}>&#128465;</option>
           </select></td>
           <td style="white-space:nowrap">
@@ -1729,7 +1753,7 @@ function renderGruposAdmin(){
           return `<tr style="background:${bg}">
           <td style="text-align:left;padding:6px 8px;color:#c8e8c8;white-space:nowrap">${fmtDia(r.fecha)}</td>
           <td style="font-size:16px">${r.especie==="jabali"?"&#128023;":"&#129420;"}</td>
-          <td style="color:${r.grupo===DESCARTE_GRUPO?"#e87a7a":"#d4e870"};font-weight:700;white-space:nowrap">${r.grupo===DESCARTE_GRUPO?"&#128465;":r.grupo}</td>
+          <td style="color:${r.grupo===DESCARTE_GRUPO?"#e87a7a":"#d4e870"};font-weight:700;white-space:nowrap">${r.grupo===DESCARTE_GRUPO?"&#128465;":etiquetaGrupo(r.grupo)}</td>
           <td style="white-space:nowrap">
             <button onclick="repartoEditando=${idx};renderGruposAdmin()" title="Aldatu / Modificar" style="background:#0d1a2a;border:1px solid #2d5a6a;color:#a8d8e8;border-radius:5px;padding:4px 8px;font-size:11px">&#9998;</button>
             <button onclick="eliminarReparto(${idx})" title="Ezabatu / Eliminar" style="background:#1a0808;border:1px solid #4a1a1a;color:#e87a7a;border-radius:5px;padding:4px 8px;font-size:11px">&#10005;</button>
@@ -1746,7 +1770,7 @@ function renderGruposAdmin(){
     return `<div class="card" style="margin-bottom:8px">
       <button onclick="grupoExpandidoAdmin=grupoExpandidoAdmin==='${g}'?null:'${g}';renderGruposAdmin()" style="background:none;border:none;color:inherit;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center">
         <div>
-          <span style="font-weight:700;color:#d4e8c2;font-size:15px">Grupo ${g}</span>
+          <span style="font-weight:700;color:#d4e8c2;font-size:15px">Grupo ${etiquetaGrupo(g)}</span>
           <span style="color:#b8e0c2;font-size:12px;margin-left:10px">${mg.length} miembros</span>
         </div>
         <span style="color:#4caf70;font-size:18px">${grupoExpandidoAdmin===g?"&#8722;":"&#43;"}</span>
@@ -1862,7 +1886,7 @@ function renderPropuestaLista() {
       `:`
         <span style="color:#b8e0c2;font-size:12px">&#8594; Taldea / Grupo</span>
         <select onchange="editarPropuesta(${i},this.value)" style="background:#0a1208;border:1px solid ${p.especie==="jabali"?"#3a2a10":"#10203a"};color:#d4e870;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:700;outline:none">
-          ${GRUPOS.map(g=>`<option value="${g}" ${g===p.grupo?"selected":""}>${g==="5/6"?"Grupo 5/6":"Grupo "+g}</option>`).join("")}
+          ${GRUPOS.map(g=>`<option value="${g}" ${g===p.grupo?"selected":""}>${g==="5/6"?"Grupo 5/6":"Grupo "+etiquetaGrupo(g)}</option>`).join("")}
         </select>
         <button onclick="marcarDescarte(${i})" title="Ez da aprobetxagarria / No aprovechable (enferma)" style="background:none;border:none;color:#e87a7a;font-size:16px;cursor:pointer">&#128465;</button>
       `}
@@ -1984,7 +2008,7 @@ function renderMiembros(){
   let html=`<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
     <input id="nuevo-nombre" class="input" placeholder="APELLIDO APELLIDO NOMBRE" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')addMiembro()">
     <select id="nuevo-tipo" class="input" style="width:auto">${["SOCIO","INVITADO","MENOR","Z/P"].map(t=>`<option>${t}</option>`).join("")}</select>
-    <select id="nuevo-grupo" class="input" style="width:auto"><option value="">-</option>${GRUPOS.map(g=>`<option>${g}</option>`).join("")}</select>
+    <select id="nuevo-grupo" class="input" style="width:auto"><option value="">-</option>${GRUPOS.map(g=>`<option value="${g}">${etiquetaGrupo(g)}</option>`).join("")}</select>
     <button class="btn" onclick="addMiembro()">+ Añadir</button>
   </div>
   <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
