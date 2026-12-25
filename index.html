@@ -314,12 +314,15 @@ const ORDEN_COR = ["7","5/6","4","3","2","1"];
 // es bilingue (Baserritarra / Casero) en todas partes, pero en tablas e
 // historiales muy estrechos el texto completo no cabe sin forzar scroll
 // horizontal: ahi se usa el icono (caserio + tractor), que vale para los dos
-// idiomas sin ocupar espacio. En los desplegables donde se elige el destino
-// (completa=true) si hay sitio de sobra, asi que se ve icono + texto completo.
-const ICONO_CASERO = "&#127969;&#128668;"; // 🏡🚜
+// idiomas sin ocupar espacio y se agranda para que se distinga bien. En los
+// desplegables donde se elige el destino (completa=true) el texto de las
+// <option> no admite HTML, asi que ahi va el icono a tamaño normal + el
+// texto completo, que de todas formas cabe de sobra.
+const ICONO_CASERO_PLANO = "&#127969;&#128668;"; // 🏡🚜 (para <option>, sin HTML)
+const ICONO_CASERO = '<span style="font-size:19px">' + ICONO_CASERO_PLANO + '</span>';
 function etiquetaGrupo(g, completa) {
   if (g !== "Casero") return g;
-  return completa ? ICONO_CASERO + " Baserritarra / Casero" : ICONO_CASERO;
+  return completa ? ICONO_CASERO_PLANO + " Baserritarra / Casero" : ICONO_CASERO;
 }
 
 // Weekends preloaded
@@ -1183,7 +1186,7 @@ function renderSocioGrupos(el) {
             <td style="color:#acd6b4;font-size:10px;padding:5px 4px">${CUOTA[g][1]}</td>
           </tr>`).join("")}
         <tr style="background:${GRUPOS.length%2===0?"#0d1a10":"#0a1208"}">
-          <td style="text-align:left;padding:6px 6px;font-weight:700;color:#e87a7a;white-space:nowrap">&#128465; Baztertuak / Descartadas</td>
+          <td style="text-align:left;padding:6px 6px;font-weight:700;color:#e87a7a;white-space:normal;max-width:60px">&#128465; Baztertuak / Descartadas</td>
           <td style="color:#e8a84a;font-weight:800;font-size:17px;padding:5px 4px">${descarteJab}</td>
           <td style="color:#a8d8e8;font-weight:800;font-size:17px;padding:5px 4px">${descarteCor}</td>
           <td style="color:#acd6b4;font-size:10px;padding:5px 4px">-</td>
@@ -1693,12 +1696,12 @@ function renderGruposAdmin(){
   <div class="overflow-x" style="margin-bottom:20px">
   <table>
     <thead><tr>
-      <th style="text-align:left;min-width:80px">Taldea / Grupo</th>
-      <th style="color:#e8a84a">&#128023; Emanak / Entregados</th>
-      <th style="color:#a8d8e8">&#129420; Emanak / Entregados</th>
-      <th>Kuota Bas. / Cuota Jab.</th>
-      <th>Kuota Ork. / Cuota Cor.</th>
-      <th>Kideak / Miembros</th>
+      <th style="white-space:normal;max-width:58px;text-align:left">Taldea / Grupo</th>
+      <th style="color:#e8a84a;font-size:16px">&#128023;</th>
+      <th style="color:#a8d8e8;font-size:16px">&#129420;</th>
+      <th style="white-space:normal;max-width:46px">Kuota Bas. / Cuota Jab.</th>
+      <th style="white-space:normal;max-width:46px">Kuota Ork. / Cuota Cor.</th>
+      <th style="white-space:normal;max-width:50px">Kideak / Miembros</th>
     </tr></thead>
     <tbody>
       ${GRUPOS.map((g,i)=>{
@@ -1717,7 +1720,7 @@ function renderGruposAdmin(){
         </tr>`;
       }).join("")}
       <tr style="background:${GRUPOS.length%2===0?"#0d1a10":"#0a1208"}">
-        <td style="text-align:left;padding:8px 10px;font-weight:700;color:#e87a7a;white-space:nowrap">&#128465; Baztertuak / Descartadas</td>
+        <td style="text-align:left;padding:8px 6px;font-weight:700;color:#e87a7a;white-space:normal;max-width:58px">&#128465; Baztertuak / Descartadas</td>
         <td style="color:#e8a84a;font-weight:700;font-size:16px">${descarteJab}</td>
         <td style="color:#a8d8e8;font-weight:700;font-size:16px">${descarteCor}</td>
         <td style="color:#92c4a2">-</td>
